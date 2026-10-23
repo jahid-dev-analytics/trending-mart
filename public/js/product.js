@@ -19,7 +19,7 @@ function renderProduct() {
 
   const thumbs = p.images.length > 1
     ? `<div class="thumbs">${p.images.map((src, i) =>
-        `<button type="button" data-i="${i}" aria-current="${i === 0}" aria-label="ছবি ${bn(i + 1)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>`
+        `<button type="button" data-i="${i}" aria-current="${i === 0}" aria-label="ছবি ${bn(i + 1)}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>`
     : "";
 
   const sec = (cond, html) => (cond ? html : "");

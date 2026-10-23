@@ -54,27 +54,54 @@
 
 ---
 
-## ধাপ ৩: ওয়েবসাইট লাইভ করা (১ দিন)
+## ধাপ ৩: ওয়েবসাইট লাইভ করা ✅ (২৩ অক্টোবর ২০২৬-এ সম্পন্ন)
 
-ওয়েবসাইট তৈরি আছে: `Web site/trending-mart/`। হোস্টিং ফ্রি: Cloudflare Pages + D1 ডেটাবেস।
+**সাইট লাইভ, ৳০ খরচে:**
+- প্রোডাক্ট পেজ (অ্যাডে এই লিংক দিবেন): https://trending-mart.pages.dev/p/flying-orb
+- হোম পেজ: https://trending-mart.pages.dev
+- অ্যাডমিন: https://trending-mart.pages.dev/admin/ (username `admin`)
+- **অ্যাডমিন পাসওয়ার্ড** আছে `trending-mart/ADMIN-PASSWORD.txt` ফাইলে। এই ফাইল GitHub-এ যায় না। পাসওয়ার্ডটা ফোনে সেভ করে রাখুন।
 
+কী কোথায় আছে:
+- Cloudflare অ্যাকাউন্ট: m.jahidul004islam@gmail.com
+- Pages প্রজেক্ট: `trending-mart`
+- ডেটাবেস: D1 `trending-mart-db` (APAC)
+
+**কিছু বদলানোর পর আবার লাইভ করতে** (দাম, ছবি, নতুন প্রোডাক্ট ইত্যাদি):
 ```bash
 cd "C:/Users/KHAN GADGET/Web site/trending-mart"
-npx wrangler d1 create trending-mart-db
+npx wrangler pages deploy --branch main
 ```
-কমান্ডটা যে `database_id` দেখাবে, সেটা `wrangler.toml`-এ বসান। তারপর:
-```bash
-npm run db:remote
-npx wrangler pages project create trending-mart --production-branch main --force
-npm run deploy
-```
-এরপর Cloudflare ড্যাশবোর্ডে যান: Workers & Pages → trending-mart → Settings → Variables and Secrets। এখানে যোগ করুন:
-- `ADMIN_PASSWORD`: শক্ত একটা পাসওয়ার্ড (অ্যাডমিন প্যানেলের জন্য)
-- (ঐচ্ছিক) `TELEGRAM_BOT_TOKEN` আর `TELEGRAM_CHAT_ID`: নতুন অর্ডার এলেই ফোনে মেসেজ আসবে (ধাপ ৫ দেখুন)
 
-তারপর আরেকবার `npm run deploy` চালান।
+**পাসওয়ার্ড বদলাতে:** Cloudflare ড্যাশবোর্ড → Workers & Pages → trending-mart → Settings → Variables and Secrets → `ADMIN_PASSWORD` → Edit। তারপর আবার ডিপ্লয় করুন।
 
-**ডোমেইন:** `trendingmartshop.com` বা `trendingmartbd.com` কিনুন (Cloudflare, Namecheap অথবা কোনো বাংলাদেশি রেজিস্ট্রার থেকে)। তারপর Pages → Custom domains → Add। ডোমেইন ছাড়াও `trending-mart.pages.dev` দিয়ে শুরু করা যায়।
+**টেলিগ্রাম নোটিফিকেশন চালু করতে:** একই জায়গায় `TELEGRAM_BOT_TOKEN` আর `TELEGRAM_CHAT_ID` যোগ করুন (ধাপ ৫ দেখুন)।
+
+### ফ্রি-তে কী কী পাচ্ছেন
+
+| জিনিস | টুল | ফ্রি সীমা |
+|---|---|---|
+| হোস্টিং | Cloudflare Pages | ভিজিটর বা ব্যান্ডউইথের সীমা নেই |
+| অর্ডার সার্ভার | Cloudflare Functions | দিনে ১,০০,০০০ রিকোয়েস্ট |
+| ডেটাবেস | Cloudflare D1 | ৫ GB |
+| HTTPS | Cloudflare | অটোমেটিক |
+| কোড ব্যাকআপ | GitHub প্রাইভেট রিপো | — |
+| অর্ডার নোটিফিকেশন | Telegram বট | — |
+| বিজনেস ইমেইল | Cloudflare Email Routing | নিজের ডোমেইন লাগবে |
+| ট্র্যাকিং | GTM, GA4, Meta Pixel, TikTok Pixel | — |
+
+### নিজের ডোমেইন (পেইড অ্যাড চালানোর আগে নেওয়া ভালো)
+
+| উপায় | খরচ | মন্তব্য |
+|---|---|---|
+| **`trendingmartshop.com`** (Cloudflare Registrar) | ≈ $১০–১১/বছর (৳১,৩০০–১,৫০০) | ✅ **পরামর্শ।** লাভ ছাড়া কেনা দাম, রিনিউয়ালেও একই দাম। ইন্টারন্যাশনাল বা ডুয়াল-কারেন্সি কার্ড লাগে। |
+| বাংলাদেশি রেজিস্ট্রার থেকে `.com` | ৳১,৫০০–২,০০০/বছর | bKash বা নগদে পেমেন্ট করা যায়। রিনিউয়ালের দাম আগে জিজ্ঞেস করুন। |
+| `.shop`, `.store`, `.xyz` | প্রথম বছর সস্তা | ⚠️ দ্বিতীয় বছর থেকে ৳৩,০০০–৬,০০০। |
+| GitHub Student Pack | ১ বছর ফ্রি (`.me`, `.tech` ইত্যাদি) | স্টুডেন্ট হলে education.github.com/pack দেখুন। অফার বদলায়। |
+
+**এড়িয়ে চলুন:** Freenom (`.tk`, `.ml`, `.ga`) আর "lifetime free domain" লেখা সাইট।
+
+**ডোমেইন কেনার পর:** Cloudflare → Workers & Pages → trending-mart → Custom domains → Set up a domain। ৫–১০ মিনিটে চালু হবে। পুরোনো `pages.dev` লিংকও চলতে থাকবে।
 
 ---
 
@@ -140,14 +167,14 @@ npm run deploy
 
 ## সংক্ষেপে চেকলিস্ট
 
-- [ ] নাম চূড়ান্ত (A বা B)
+- [x] নাম চূড়ান্ত: **Trending Mart**, সব জায়গায় username `trendingmartshop`
 - [ ] Facebook পেজ + username + Shop now বাটন
 - [ ] Instagram Business, Facebook-এর সাথে লিংক করা
 - [ ] TikTok Business
 - [ ] স্যাম্পল কিনে আসল স্পেসিফিকেশন, ছবি আর ভিডিও
 - [ ] দাম আর ডেলিভারি চার্জ ঠিক করা (`data/`)
-- [ ] Cloudflare-এ ডিপ্লয় + ADMIN_PASSWORD
-- [ ] ডোমেইন কেনা আর যুক্ত করা
+- [x] Cloudflare-এ ডিপ্লয় + ADMIN_PASSWORD (trending-mart.pages.dev)
+- [ ] ডোমেইন কেনা (`trendingmartshop.com`) আর যুক্ত করা
 - [ ] GTM + Meta Pixel + TikTok Pixel, টেস্ট অর্ডার দিয়ে যাচাই
 - [ ] কুরিয়ার মার্চেন্ট অ্যাকাউন্ট
 - [ ] প্রথম অ্যাড চালু 🚀
