@@ -1,0 +1,18 @@
+{
+  "brand": "Trending Mart",
+  "brand_bn": "ট্রেন্ডিং মার্ট",
+  "tagline": "ট্রেন্ডিং খেলনা ও গ্যাজেট, ঘরে বসে ক্যাশ অন ডেলিভারি",
+  "phone": "01713939926",
+  "whatsapp": "8801713939926",
+  "email": "jahidulislam01102004@gmail.com",
+  "facebook": "",
+  "instagram": "",
+  "tiktok": "",
+  "currency": "BDT",
+  "shipping": {
+    "inside_dhaka": { "label": "ঢাকার ভিতরে", "fee": 70, "days": "১–২ দিন" },
+    "outside_dhaka": { "label": "ঢাকার বাইরে", "fee": 130, "days": "২–৪ দিন" }
+  },
+  "max_qty": 5,
+  "gtm_id": ""
+}

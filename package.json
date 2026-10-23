@@ -1,0 +1,14 @@
+{
+  "name": "trending-mart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev --port 4193",
+    "db:local": "wrangler d1 migrations apply trending-mart-db --local",
+    "db:remote": "wrangler d1 migrations apply trending-mart-db --remote",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}

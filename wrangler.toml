@@ -1,0 +1,12 @@
+name = "trending-mart"
+pages_build_output_dir = "public"
+compatibility_date = "2026-09-01"
+
+# Orders database. For local dev the id below is ignored.
+# Before the first deploy run `npx wrangler d1 create trending-mart-db`
+# and paste the real database_id it prints here.
+[[d1_databases]]
+binding = "DB"
+database_name = "trending-mart-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
