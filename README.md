@@ -17,12 +17,12 @@ data/settings.json     brand, phone, delivery charges, GTM id
 data/products.json     categories + products (single source of truth for prices)
 public/                everything served to visitors
   product.html         template for /p/<slug>
-  admin/               order panel (behind Basic auth)
+  admin/               order panel + price/stock/delivery editor (behind Basic auth)
 functions/
   p/[slug].js          fills product.html + OG tags server-side (link previews)
   api/catalog.js       GET settings + products
   api/orders.js        POST new order (re-prices everything server-side)
-  api/admin/...        list / update / CSV export
+  api/admin/...        orders list / update / CSV, products price editor
   admin/_middleware.js, api/admin/_middleware.js → lib/auth.js
 lib/                   shared code (catalog, auth)
 migrations/            D1 schema
@@ -59,3 +59,11 @@ images (put files in `public/img/<slug>/`). It appears on the home page and at
 `public/js/site.js` pushes GA4-shaped `view_item`, `begin_checkout` and
 `purchase` events to `dataLayer`. Set `gtm_id` in `data/settings.json` and
 configure GA4 / Meta Pixel / TikTok Pixel inside the GTM container.
+
+## Editing prices without a deploy
+
+`/admin/products` saves price, compare-at price, stock and delivery fees to
+the D1 `overrides` table (migration `0002`). `lib/catalog.js → loadCatalog()`
+lays those on top of `data/*.json` for every request, so the product page,
+catalog API and order API all use the edited values. Names, images and copy
+still come from `data/products.json` and need a deploy.

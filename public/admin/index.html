@@ -10,40 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .adm-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 22px 0 8px; }
-    .adm-head h1 { font-size: 1.7rem; margin: 0; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 14px; scrollbar-width: none; }
-    .tabs button { flex: none; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); padding: 8px 14px; border-radius: 999px; cursor: pointer; font: 600 .95rem var(--font); }
-    .tabs button[aria-pressed="true"] { background: var(--grad); border-color: transparent; }
-    .tabs b { opacity: .75; font-weight: 500; margin-left: 4px; }
-    .tools { display: flex; gap: 10px; margin-bottom: 16px; }
-    .tools input { flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 1rem var(--font); }
-    .tools .btn { padding: 11px 16px; font-size: .95rem; box-shadow: none; }
-    .orders { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); padding-bottom: 40px; }
-    .o { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; border-left: 4px solid var(--st, var(--line)); }
-    .o-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-    .o-no { font: 700 1.15rem/1 var(--display); }
-    .o-time { color: var(--muted); font-size: .85rem; }
-    .o-name { font-weight: 700; margin-top: 8px; }
-    .o a.tel { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; color: var(--ok); }
-    .o-addr { color: var(--muted); margin: 4px 0 8px; }
-    .o-items { border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 8px 0; margin: 8px 0; font-size: .95rem; }
-    .o-items div { display: flex; justify-content: space-between; }
-    .o-total { font-weight: 700; color: var(--gold); }
-    .o-meta { font-size: .85rem; color: var(--muted); }
-    .o-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-    .o-actions select { flex: 1; padding: 9px 10px; border-radius: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: 600 .95rem var(--font); }
-    .o-actions button { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; font: .9rem var(--font); }
-    .o-note { width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); font: .92rem var(--font); }
-    .empty { text-align: center; color: var(--muted); padding: 50px 0; grid-column: 1 / -1; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ok); color: #04120b; padding: 10px 18px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; }
-    .toast.show { opacity: 1; }
-  </style>
+  <link rel="stylesheet" href="/css/admin.css">
   <script type="module" src="/js/admin.js"></script>
 </head>
 <body>
   <main class="wrap">
+    <nav class="adm-nav"><a href="/admin/" aria-current="page">অর্ডার</a><a href="/admin/products">প্রোডাক্ট ও দাম</a></nav>
     <div class="adm-head">
       <h1>অর্ডার প্যানেল</h1>
       <a class="btn btn-ghost" id="csv" href="/api/admin/orders?format=csv" style="padding:10px 16px;font-size:.95rem">⬇ Excel (CSV)</a>

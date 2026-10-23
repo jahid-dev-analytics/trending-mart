@@ -1,7 +1,7 @@
 // GET /api/admin/orders?status=new        → JSON list for the admin panel
 // GET /api/admin/orders?format=csv        → spreadsheet download (Excel / courier upload)
-import { settings, json, STATUSES } from "../../../lib/catalog.js";
-
+// Only the area labels are used here, and those never change in the admin.
+import { baseSettings as settings, json, STATUSES } from "../../../lib/catalog.js";
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;

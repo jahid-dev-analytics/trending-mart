@@ -1,7 +1,8 @@
 // POST /api/orders — the order form on every product page posts here.
 // The browser sends only what the customer chose; prices, delivery charge and
-// totals are recalculated from data/*.json so nobody can edit the price.
-import { settings, findProduct, json } from "../../lib/catalog.js";
+// totals are recalculated on the server (data/*.json + admin price edits) so
+// nobody can edit the price.
+import { loadCatalog, json } from "../../lib/catalog.js";
 
 const PHONE_RE = /^01[3-9]\d{8}$/;
 const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -16,6 +17,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // Honeypot: real people never fill the hidden "website" field.
   if (body.website) return json({ order: { order_no: "TM-0", items: [], subtotal: 0, delivery: 0, total: 0 } });
+
+  const { settings, findProduct } = await loadCatalog(env);
 
   const name = clean(body.name, 80);
   const phone = clean(body.phone, 20).replace(/^\+?88/, "").replace(/\D/g, "");
@@ -77,7 +80,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   await db.prepare("UPDATE orders SET order_no = ? WHERE id = ?").bind(orderNo, row.id).run();
 
   const order = { order_no: orderNo, items, subtotal, delivery, total };
-  waitUntil(notifyTelegram(env, { ...order, name, phone, address, area, note, source: clean(body.source, 40) }));
+  waitUntil(notifyTelegram(env, { ...order, name, phone, address, note, area_label: settings.shipping[area].label, source: clean(body.source, 40) }));
 
   return json({ order }, 201);
 }
@@ -93,7 +96,7 @@ async function notifyTelegram(env, o) {
   const lines = [
     `🛒 নতুন অর্ডার ${o.order_no}`,
     ...o.items.map((i) => `• ${i.name} × ${i.qty}`),
-    `মোট: ৳${o.total} (${settings.shipping[o.area].label})`,
+    `মোট: ৳${o.total} (${o.area_label})`,
     `👤 ${o.name}`,
     `📞 ${o.phone}`,
     `📍 ${o.address}`,

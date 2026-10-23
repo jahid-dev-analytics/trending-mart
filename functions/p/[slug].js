@@ -1,9 +1,10 @@
 // /p/<slug> — renders product.html with the product's data and share tags
 // filled in on the server, so Facebook/Instagram/TikTok link previews show the
 // right title, price and photo.
-import { settings, categories, findProduct } from "../../lib/catalog.js";
+import { loadCatalog } from "../../lib/catalog.js";
 
 export async function onRequestGet({ params, request, env }) {
+  const { settings, categories, findProduct } = await loadCatalog(env);
   const product = findProduct(params.slug);
   const url = new URL(request.url);
   const tpl = await env.ASSETS.fetch(new URL("/product", url));
@@ -32,5 +33,5 @@ export async function onRequestGet({ params, request, env }) {
     .on('meta[property="og:url"]', set("content", canonical))
     .on('link[rel="canonical"]', set("href", canonical))
     .on("script#page-data", { element: (el) => el.setInnerContent(pageData) })
-    .transform(new Response(tpl.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" } }));
+    .transform(new Response(tpl.body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } }));
 }
