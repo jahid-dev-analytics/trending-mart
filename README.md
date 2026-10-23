@@ -13,19 +13,19 @@ Business steps (accounts, deploy, tracking, ads) are in [ROADMAP.md](ROADMAP.md)
 ## Layout
 
 ```
-data/settings.json     brand, phone, delivery charges, GTM id
-data/products.json     categories + products (single source of truth for prices)
+data/settings.json     brand, phone, default delivery charges, GTM id
 public/                everything served to visitors
   product.html         template for /p/<slug>
-  admin/               order panel + price/stock/delivery editor (behind Basic auth)
+  admin/               orders, product list, product editor (behind Basic auth)
 functions/
   p/[slug].js          fills product.html + OG tags server-side (link previews)
   api/catalog.js       GET settings + products
   api/orders.js        POST new order (re-prices everything server-side)
-  api/admin/...        orders list / update / CSV, products price editor
+  api/admin/...        orders, products CRUD, image upload, categories
+  img/u/[file].js      serves photos uploaded from the admin (edge-cached)
   admin/_middleware.js, api/admin/_middleware.js → lib/auth.js
-lib/                   shared code (catalog, auth)
-migrations/            D1 schema
+lib/                   shared code (catalog, product validation, auth)
+migrations/            D1 schema; 0003 holds the original product seed
 ```
 
 ## Run locally
@@ -39,12 +39,15 @@ npm run dev                      # http://localhost:4193
 
 Product page: `/p/flying-orb` · Admin: `/admin/` (user `admin`).
 
-## Add a product
+## Products
 
-Copy a block in `data/products.json`, change `slug`, `sku`, names, price,
-images (put files in `public/img/<slug>/`). It appears on the home page and at
-`/p/<slug>` automatically. The order API refuses products with
-`"in_stock": false`.
+Products and categories live in D1 (`products`, `categories`) and are managed
+at `/admin/products` → `/admin/edit?slug=…`. `lib/products.js` validates every
+field server-side. Photos are shrunk in the browser to ≤1200px JPEG and stored
+base64 in the D1 `images` table (≤1.4 MB each, served at `/img/u/<id>.jpg` and
+cached at the edge for a year), so no R2 bucket or card on file is needed.
+Unused uploads older than a day are removed on the next product save.
+Hidden (`active = 0`) or out-of-stock products cannot be ordered.
 
 ## Optional secrets
 
@@ -59,11 +62,3 @@ images (put files in `public/img/<slug>/`). It appears on the home page and at
 `public/js/site.js` pushes GA4-shaped `view_item`, `begin_checkout` and
 `purchase` events to `dataLayer`. Set `gtm_id` in `data/settings.json` and
 configure GA4 / Meta Pixel / TikTok Pixel inside the GTM container.
-
-## Editing prices without a deploy
-
-`/admin/products` saves price, compare-at price, stock and delivery fees to
-the D1 `overrides` table (migration `0002`). `lib/catalog.js → loadCatalog()`
-lays those on top of `data/*.json` for every request, so the product page,
-catalog API and order API all use the edited values. Names, images and copy
-still come from `data/products.json` and need a deploy.

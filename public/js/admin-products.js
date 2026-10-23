@@ -1,76 +1,31 @@
-import { bn, taka, esc, toLatinDigits } from "./site.js";
+import { taka, esc } from "./site.js";
+import { toast, readTaka, send } from "./admin-common.js";
 
 const $ = (id) => document.getElementById(id);
 
-function toast(msg) {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
-}
-
-// Accepts "1290", "১২৯০" or "1,290"; returns NaN for anything else.
-const readTaka = (input) => {
-  const v = toLatinDigits(input.value).replace(/[,\s৳]/g, "");
-  return /^\d+$/.test(v) ? Number(v) : NaN;
-};
-
-async function save(body, errBox, btn) {
-  errBox.classList.remove("show");
-  btn.disabled = true;
-  try {
-    const res = await fetch("/api/admin/products", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out.error || "সেভ হয়নি (" + res.status + ")");
-    toast("সেভ হয়েছে, ওয়েবসাইটে এখন নতুন দাম");
-    return true;
-  } catch (e) {
-    errBox.textContent = e.message === "Failed to fetch" ? "ইন্টারনেট সংযোগ চেক করুন" : e.message;
-    errBox.classList.add("show");
-    return false;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function productCard(p) {
+function productItem(p, cats) {
+  const cat = cats.find((c) => c.slug === p.category);
   return `
-    <form class="pcard" data-slug="${esc(p.slug)}" novalidate>
-      <div class="pc-top">
-        <img src="${esc(p.image)}" alt="">
-        <div><b>${esc(p.name)}</b><a href="/p/${esc(p.slug)}" target="_blank" rel="noopener">ওয়েবসাইটে দেখুন ↗</a></div>
+    <article class="pitem" data-slug="${esc(p.slug)}">
+      <img src="${esc(p.image)}" alt="" loading="lazy">
+      <div>
+        <b>${esc(p.name)}</b>
+        <div class="pr">${taka(p.price)}${p.compare_at > p.price ? `<s>${taka(p.compare_at)}</s>` : ""}</div>
+        <div class="badges">
+          ${cat ? `<span class="badge">${esc(cat.name)}</span>` : ""}
+          ${p.in_stock ? "" : '<span class="badge bad">স্টক শেষ</span>'}
+          ${p.active ? "" : '<span class="badge bad">লুকানো</span>'}
+        </div>
       </div>
-      <label class="pfield">বিক্রয় মূল্য (টাকা)
-        <small>কাস্টমার এই দামে কিনবে</small>
-        <input name="price" inputmode="numeric" autocomplete="off" value="${p.price}">
-      </label>
-      <label class="pfield">আগের দাম (টাকা)
-        <small>দামের উপর দাগ কেটে দেখানো হয়। ছাড় দেখাতে না চাইলে ০ দিন।</small>
-        <input name="compare_at" inputmode="numeric" autocomplete="off" value="${p.compare_at}">
-      </label>
-      <label class="switch"><input type="checkbox" name="in_stock" ${p.in_stock ? "checked" : ""}> স্টকে আছে</label>
-      <div class="preview" aria-live="polite"></div>
-      <p class="perr" role="alert"></p>
-      <button class="btn btn-block" type="submit">সেভ করুন</button>
-    </form>`;
-}
-
-function renderPreview(form) {
-  const price = readTaka(form.price);
-  const was = readTaka(form.compare_at);
-  const box = form.querySelector(".preview");
-  if (!form.in_stock.checked) {
-    box.innerHTML = '<span class="oos">স্টক শেষ: ওয়েবসাইটে অর্ডার বন্ধ থাকবে</span>';
-    return;
-  }
-  if (!(price > 0)) { box.textContent = "সঠিক দাম লিখুন"; return; }
-  const off = was > price ? Math.round((1 - price / was) * 100) : 0;
-  box.innerHTML = `কাস্টমার দেখবে: <span class="pp">${taka(price)}</span>` +
-    (off ? `<s>${taka(was)}</s><span class="off">${bn(off)}% ছাড়</span>` : "");
+      <div class="toggles">
+        <label class="switch"><input type="checkbox" data-t="in_stock" ${p.in_stock ? "checked" : ""}> স্টকে আছে</label>
+        <label class="switch"><input type="checkbox" data-t="active" ${p.active ? "checked" : ""}> ওয়েবসাইটে দেখাবে</label>
+      </div>
+      <div class="acts">
+        <a class="primary" href="/admin/edit?slug=${encodeURIComponent(p.slug)}">এডিট</a>
+        <a href="/p/${esc(p.slug)}" target="_blank" rel="noopener">দেখুন ↗</a>
+      </div>
+    </article>`;
 }
 
 function shippingForm(shipping) {
@@ -81,44 +36,63 @@ function shippingForm(shipping) {
       </label>`).join("") +
     `<p class="perr" role="alert"></p><button class="btn btn-block" type="submit">সেভ করুন</button>`;
 
-  form.addEventListener("submit", async (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
+    const err = form.querySelector(".perr");
+    err.classList.remove("show");
     const fees = {};
     for (const key of Object.keys(shipping)) fees[key] = readTaka(form.elements[key]);
-    const err = form.querySelector(".perr");
-    if (Object.values(fees).some((f) => !Number.isInteger(f))) {
-      err.textContent = "শুধু সংখ্যা লিখুন";
+    try {
+      if (Object.values(fees).some((f) => !Number.isInteger(f))) throw new Error("শুধু সংখ্যা লিখুন");
+      await send("/api/admin/products", "PUT", { shipping: fees });
+      toast("ডেলিভারি চার্জ সেভ হয়েছে");
+    } catch (ex) {
+      err.textContent = ex.message;
       err.classList.add("show");
-      return;
     }
-    save({ shipping: fees }, err, form.querySelector("button"));
-  });
+  };
 }
 
 async function load() {
   const res = await fetch("/api/admin/products");
   if (!res.ok) { $("products").innerHTML = `<p class="muted">লোড হয়নি (${res.status})</p>`; return; }
-  const { products, shipping } = await res.json();
+  const { products, categories, shipping } = await res.json();
 
-  $("products").innerHTML = products.map(productCard).join("");
-  document.querySelectorAll("#products .pcard").forEach((form) => {
-    renderPreview(form);
-    form.addEventListener("input", () => renderPreview(form));
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const price = readTaka(form.price);
-      const was = readTaka(form.compare_at);
-      const err = form.querySelector(".perr");
-      if (!Number.isInteger(price) || !Number.isInteger(was)) {
-        err.textContent = "শুধু সংখ্যা লিখুন";
-        err.classList.add("show");
-        return;
-      }
-      save({ product: { slug: form.dataset.slug, price, compare_at: was, in_stock: form.in_stock.checked } }, err, form.querySelector("button"));
-    });
-  });
-
+  $("products").innerHTML = products.length
+    ? products.map((p) => productItem(p, categories)).join("")
+    : '<p class="muted">এখনো কোনো প্রোডাক্ট নেই। "+ নতুন প্রোডাক্ট" চাপুন।</p>';
+  $("cats").innerHTML = categories.map((c) => `<span class="badge">${esc(c.name)}</span>`).join("");
   shippingForm(shipping);
 }
+
+// Quick on/off switches on each card.
+$("products").addEventListener("change", async (e) => {
+  const key = e.target.dataset.t;
+  if (!key) return;
+  const slug = e.target.closest(".pitem").dataset.slug;
+  try {
+    await send("/api/admin/products/" + encodeURIComponent(slug), "PATCH", { [key]: e.target.checked });
+    toast("সেভ হয়েছে");
+    load();
+  } catch (ex) {
+    e.target.checked = !e.target.checked;
+    toast(ex.message);
+  }
+});
+
+$("cat-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("cat-err");
+  err.classList.remove("show");
+  try {
+    await send("/api/admin/categories", "POST", { name: e.target.name.value });
+    e.target.reset();
+    toast("ক্যাটাগরি যোগ হয়েছে");
+    load();
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.classList.add("show");
+  }
+});
 
 load();

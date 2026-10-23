@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>প্রোডাক্ট এডিট | Trending Mart</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0819">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin-edit.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="adm-nav"><a href="/admin/">অর্ডার</a><a href="/admin/products" aria-current="page">প্রোডাক্ট</a></nav>
+    <form class="ed" id="ed" novalidate>
+      <div class="adm-head"><h1 id="ed-title">নতুন প্রোডাক্ট</h1></div>
+
+      <section class="card">
+        <h2>মূল তথ্য</h2>
+        <p class="hint">* চিহ্ন দেওয়াগুলো দিতেই হবে।</p>
+        <label class="pfield">প্রোডাক্টের নাম *
+          <input name="name" maxlength="120" placeholder="যেমন: ফ্লাইং অর্ব বল">
+        </label>
+        <label class="pfield">ইংরেজি নাম
+          <small>Facebook/Google রিপোর্টে এই নাম দেখাবে</small>
+          <input name="name_en" maxlength="120" placeholder="e.g. Flying Orb Ball">
+        </label>
+        <label class="pfield" id="slug-field">ওয়েবসাইট লিংক *
+          <small>শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা আর - । একবার সেভ করার পর আর বদলানো যায় না, কারণ অ্যাডে এই লিংক থাকবে।</small>
+          <input name="slug" maxlength="60" placeholder="flying-orb" autocapitalize="off" autocomplete="off" spellcheck="false">
+          <span class="url" id="slug-url"></span>
+        </label>
+        <label class="pfield">ক্যাটাগরি *
+          <select name="category" id="category"></select>
+        </label>
+        <label class="pfield">ছোট বর্ণনা
+          <small>নামের নিচে দেখায়। ১–২ লাইনে কেন কিনবে বলুন।</small>
+          <textarea name="short" maxlength="500" rows="3"></textarea>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>দাম ও স্টক</h2>
+        <p class="hint">বাংলা বা ইংরেজি সংখ্যায় লিখতে পারেন।</p>
+        <div class="two">
+          <label class="pfield">বিক্রয় মূল্য (টাকা) *
+            <input name="price" inputmode="numeric" autocomplete="off" placeholder="1290">
+          </label>
+          <label class="pfield">আগের দাম (টাকা)
+            <input name="compare_at" inputmode="numeric" autocomplete="off" placeholder="0">
+          </label>
+        </div>
+        <p class="hint" style="margin-top:-6px">আগের দাম দাগ কেটে দেখায়, আর "% ছাড়" নিজে থেকে হিসাব হয়। ছাড় না চাইলে ০ দিন।</p>
+        <label class="switch"><input type="checkbox" name="in_stock" checked> স্টকে আছে <span class="muted" style="font-weight:400">(বন্ধ করলে অর্ডার নেওয়া বন্ধ)</span></label>
+        <label class="switch"><input type="checkbox" name="active" checked> ওয়েবসাইটে দেখাবে <span class="muted" style="font-weight:400">(বন্ধ করলে লুকানো থাকবে)</span></label>
+        <div class="preview" id="price-preview" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <h2>ছবি *</h2>
+        <p class="hint">প্রথম ছবিটাই প্রধান ছবি (হোম পেজ আর Facebook শেয়ারে দেখায়)। ◀ ▶ দিয়ে সাজান। বড় ছবি নিজে থেকে ছোট হয়ে যাবে।</p>
+        <div class="imgs" id="imgs"></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <p class="hint" id="og-note" hidden style="margin:10px 0 0">Facebook শেয়ারের জন্য আলাদা একটা ছবি সেট আছে। <button type="button" id="og-clear" class="add-row" style="width:auto;margin:0 0 0 6px;padding:4px 10px">সরিয়ে প্রথম ছবি ব্যবহার করুন</button></p>
+      </section>
+
+      <section class="card">
+        <h2>ভিডিও</h2>
+        <p class="hint">ঐচ্ছিক। YouTube বা YouTube Shorts-এর লিংক দিন।</p>
+        <label class="pfield">ভিডিও লিংক
+          <input name="video" maxlength="300" placeholder="https://youtube.com/shorts/..." autocapitalize="off" spellcheck="false">
+        </label>
+      </section>
+
+      <div id="lists"></div>
+    </form>
+  </main>
+
+  <div class="savebar">
+    <p class="msg" id="err" role="alert"></p>
+    <div class="in">
+      <button type="button" class="danger" id="del" hidden>ডিলিট</button>
+      <button type="button" class="btn" id="save">সেভ করুন</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

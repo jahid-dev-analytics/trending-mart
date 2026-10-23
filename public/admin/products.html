@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>প্রোডাক্ট ও দাম | Trending Mart</title>
+  <title>প্রোডাক্ট | Trending Mart</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0a0819">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,14 +15,25 @@
 </head>
 <body>
   <main class="wrap">
-    <nav class="adm-nav"><a href="/admin/">অর্ডার</a><a href="/admin/products" aria-current="page">প্রোডাক্ট ও দাম</a></nav>
+    <nav class="adm-nav"><a href="/admin/">অর্ডার</a><a href="/admin/products" aria-current="page">প্রোডাক্ট</a></nav>
     <div class="adm-head">
-      <h1>প্রোডাক্ট ও দাম</h1>
+      <h1>প্রোডাক্ট</h1>
+      <a class="btn" href="/admin/edit">+ নতুন প্রোডাক্ট</a>
     </div>
-    <p class="muted" style="margin-top:0">এখানে দাম বদলে "সেভ করুন" চাপলে সাথে সাথে ওয়েবসাইটে নতুন দাম দেখাবে। আগে যেসব অর্ডার এসেছে, সেগুলোর দাম বদলাবে না।</p>
+    <p class="muted" style="margin-top:0">"এডিট" চাপলে নাম, ছবি, দাম, বর্ণনা সব বদলাতে পারবেন। সেভ করলে সাথে সাথে ওয়েবসাইটে দেখাবে। আগে আসা অর্ডারের দাম বদলায় না।</p>
 
-    <div class="section-label">প্রোডাক্ট</div>
-    <div class="pgrid" id="products"><p class="muted">লোড হচ্ছে…</p></div>
+    <div class="plist" id="products"><p class="muted">লোড হচ্ছে…</p></div>
+
+    <div class="section-label">ক্যাটাগরি</div>
+    <div class="pcard" style="max-width:560px">
+      <p class="muted" style="margin:0 0 10px;font-size:.9rem">হোম পেজে প্রোডাক্টগুলো এই ভাগে ভাগ হয়ে দেখায়।</p>
+      <div class="cat-row" id="cats"></div>
+      <form class="inline-add" id="cat-form">
+        <input name="name" placeholder="নতুন ক্যাটাগরি, যেমন: গ্যাজেট" maxlength="40" aria-label="নতুন ক্যাটাগরির নাম">
+        <button type="submit">যোগ করুন</button>
+      </form>
+      <p class="perr" id="cat-err" role="alert" style="margin-top:8px"></p>
+    </div>
 
     <div class="section-label">ডেলিভারি চার্জ</div>
     <div class="pgrid">

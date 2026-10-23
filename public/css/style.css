@@ -262,3 +262,6 @@ footer a { color: var(--muted); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Text typed in the admin editor keeps its line breaks. */
+.p-info .lede, .feature p, .step p, .faq details p, .review p { white-space: pre-line; }
